@@ -1,0 +1,66 @@
+# XcodeGen definition. The cloud build runs `xcodegen generate` to create NeedleDrop.xcodeproj.
+# On a Mac: brew install xcodegen && xcodegen generate && open NeedleDrop.xcodeproj
+name: NeedleDrop
+options:
+  bundleIdPrefix: com.trentnick99
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: RP964NS9GM
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    BASE_BUNDLE_ID: com.trentnick99.needledrop
+targets:
+  NeedleDrop:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Needle Drop
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSMicrophoneUsageDescription: Needle Drop listens for a few seconds to recognize the song that's playing.
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.music
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID)
+        PRODUCT_NAME: NeedleDrop
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+  NeedleDropTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/NeedleDropTests
+    dependencies:
+      - target: NeedleDrop
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  NeedleDrop:
+    build:
+      targets:
+        NeedleDrop: all
+        NeedleDropTests: [test]
+    test:
+      config: Debug
+      targets:
+        - NeedleDropTests
+    archive:
+      config: Release

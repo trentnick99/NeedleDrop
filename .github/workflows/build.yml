@@ -1,0 +1,76 @@
+name: Build & Test
+
+# Compiles the app on a cloud Mac and runs the unit tests. No Apple account or signing needed.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["Docs/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Cloud Mac type (Intel is the default because Apple-silicon capacity is often queued)"
+        type: choice
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26, macos-15]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test on iPhone simulator
+    runs-on: ${{ inputs.runner || vars.MAC_RUNNER || 'macos-26-intel' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generate the Xcode project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          echo "Xcode: $(xcodebuild -version | head -1) · XcodeGen $(xcodegen --version)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available --json | python3 scripts/ci/pick_simulator.py)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Compile app and tests
+        run: |
+          scripts/ci/xcodebuild_step.sh "Compile" xcodebuild build-for-testing \
+            -project NeedleDrop.xcodeproj -scheme NeedleDrop \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Unit tests
+        timeout-minutes: 20
+        run: |
+          scripts/ci/xcodebuild_step.sh "Unit tests" xcodebuild test-without-building \
+            -project NeedleDrop.xcodeproj -scheme NeedleDrop \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -collect-test-diagnostics never \
+            -resultBundlePath build/UnitTests.xcresult
+
+      - name: Upload logs and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ github.run_number }}
+          path: |
+            build/logs
+            build/*.xcresult
+          retention-days: 14
+          if-no-files-found: ignore

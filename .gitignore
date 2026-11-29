@@ -1,0 +1,9 @@
+NeedleDrop.xcodeproj/
+build/
+DerivedData/
+.ci-cache/
+*.p8
+*.mobileprovision
+*.p12
+.DS_Store
+xcuserdata/
