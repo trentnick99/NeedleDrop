@@ -16,7 +16,7 @@ xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifi
 xcrun simctl install "$UDID" "$APP"
 
 capture() {
-  local name="$1" screen="$2" appearance="${3:-light}" wait="${4:-12}"
+  local name="$1" screen="$2" appearance="${3:-light}" wait="${4:-20}"
   xcrun simctl ui "$UDID" appearance "$appearance"
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE" -demoScreen "$screen" >/dev/null
@@ -25,7 +25,7 @@ capture() {
   echo "captured $name"
 }
 
-capture 00-warmup listen light 25   # first launch is slow on a cold simulator
+capture 00-warmup listen light 40   # first launch is slow on a cold simulator
 rm -f "$OUT/00-warmup.png"
 capture 01-listen listen
 capture 02-song song
