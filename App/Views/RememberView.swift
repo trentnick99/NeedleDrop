@@ -134,7 +134,7 @@ struct CandidateRow: View {
                 ConfidenceBadge(confidence: candidate.confidence)
             }
             if let why = candidate.why {
-                Text(why).font(.callout)
+                Text(why).font(.callout).fixedSize(horizontal: false, vertical: true)
             }
             if let appearance = candidate.appearance {
                 AppearanceRow(appearance: appearance)

@@ -62,6 +62,7 @@ struct AppearanceRow: View {
             if let scene = appearance.scene {
                 Text(scene)
                     .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 30)
             }
             HStack(spacing: 16) {
