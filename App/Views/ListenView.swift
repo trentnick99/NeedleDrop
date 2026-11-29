@@ -4,8 +4,8 @@ struct ListenView: View {
     var openSettings: () -> Void
 
     @Environment(Recognizer.self) private var recognizer
-    @State private var shownSong: SongInfo?
-    @State private var lastSong: SongInfo?
+    @State private var shownSong: SongInfo? = Demo.screen == "song" ? Demo.song : nil
+    @State private var lastSong: SongInfo? = Demo.isActive ? Demo.song : nil
 
     var body: some View {
         NavigationStack {
@@ -45,7 +45,7 @@ struct ListenView: View {
             }
             .navigationTitle("Needle Drop")
             .navigationDestination(item: $shownSong) { song in
-                SongDetailView(song: song, openSettings: openSettings)
+                SongDetailView(song: song, openSettings: openSettings, preloaded: Demo.isActive ? Demo.report : nil)
             }
             .onChange(of: recognizer.state) { _, state in
                 if case .matched(let song) = state {

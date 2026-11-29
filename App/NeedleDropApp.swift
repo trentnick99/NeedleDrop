@@ -14,12 +14,13 @@ struct NeedleDropApp: App {
                 .environment(player)
                 .environment(settings)
         }
-        .modelContainer(for: LookupRecord.self)
+        .modelContainer(for: LookupRecord.self, inMemory: Demo.isActive)
     }
 }
 
 struct RootView: View {
-    @State private var tab = AppTab.listen
+    @State private var tab = Demo.initialTab
+    @Environment(\.modelContext) private var context
 
     enum AppTab: Hashable { case listen, remember, history, settings }
 
@@ -37,6 +38,9 @@ struct RootView: View {
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(AppTab.settings)
+        }
+        .task {
+            if Demo.isActive { Demo.seed(context) }
         }
     }
 }

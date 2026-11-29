@@ -7,6 +7,8 @@ struct SongDetailView: View {
     var openSettings: () -> Void = {}
     /// When opened from History, the saved result is shown without a new (paid) search.
     var record: LookupRecord?
+    /// Screenshot mode only.
+    var preloaded: AppearanceReport?
 
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
@@ -61,6 +63,10 @@ struct SongDetailView: View {
         }
         .task {
             guard phase == .idle else { return }
+            if let preloaded {
+                phase = .loaded(preloaded)
+                return
+            }
             if displayedSong == nil, current.previewURL == nil || current.artworkURL == nil {
                 displayedSong = await ITunesLookup.enrich(song)
             }

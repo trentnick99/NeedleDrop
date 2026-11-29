@@ -7,8 +7,8 @@ struct RememberView: View {
 
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
-    @State private var text = ""
-    @State private var phase = Phase.idle
+    @State private var text = Demo.screen == "remember" ? Demo.remember.query : ""
+    @State private var phase: Phase = Demo.screen == "remember" ? .loaded(Demo.remember) : .idle
     @State private var otherScenesSong: SongInfo?
     @FocusState private var focused: Bool
 
@@ -46,7 +46,7 @@ struct RememberView: View {
                     Text("Vague is fine: the show, the year, what happened, how the song felt. Wrong details are OK too.")
                 }
 
-                if !settings.hasAPIKey {
+                if !settings.hasAPIKey && !Demo.isActive {
                     Section { NeedsKeyView(openSettings: openSettings) }
                 }
 
@@ -153,7 +153,7 @@ struct CandidateRow: View {
         }
         .padding(.vertical, 6)
         .task {
-            if song == nil { song = await ITunesLookup.enrich(candidate.song) }
+            if song == nil && !Demo.isActive { song = await ITunesLookup.enrich(candidate.song) }
         }
     }
 }
